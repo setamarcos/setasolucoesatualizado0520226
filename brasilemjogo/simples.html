@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1f14">
+<link rel="icon" href="data:,">
+<title>Brasil em Jogo — jogar</title>
+<style>
+  :root{
+    --bg:#0a1f14; --bg2:#0e2a1a; --card:#123322; --card2:#17402a;
+    --line:#ffffff22; --tx:#f2f7f2; --mut:#b7cdbd;
+    --verde:#22c55e; --amarelo:#ffd23f; --azul:#4d8dff;
+    --vermelho:#e63946; --vermelho2:#c81e2b; --rosa:#ff8fa3;
+    --rad:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(560px 340px at 110% -6%, #e6394633, transparent 62%),
+      radial-gradient(560px 380px at -12% 104%, #4d8dff2b, transparent 62%),
+      radial-gradient(480px 300px at 50% -10%, #22c55e26, transparent 60%),
+      var(--bg);
+    color:var(--tx);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:17px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:14px 14px 34px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+
+  header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+  header h1{font-size:23px;margin:0;letter-spacing:-.02em}
+  header h1 .v{color:var(--verde)} header h1 .a{color:var(--amarelo)}
+  header h1 .r{color:var(--rosa)} header h1 .b{color:var(--azul)}
+  header p{margin:0;color:var(--mut);font-size:13px;width:100%}
+  .pill{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+  .pill.on .dot{background:var(--verde);box-shadow:0 0 0 4px #22c55e33}
+  .pill.pause .dot{background:var(--amarelo)}
+  .pill.end .dot{background:var(--vermelho)}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:14px}
+  .step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:20px}
+  .step .n{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--amarelo);color:#2a2100;font-weight:900;font-size:16px}
+  .step.red .n{background:var(--vermelho);color:#fff}
+  .hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+
+  .genero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .genero button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#08170e;font-weight:800;font-size:17px;color:var(--mut)}
+  .genero button.sel{border-color:var(--rosa);background:#e6394626;color:#fff}
+  .genero button.sel.ele{border-color:var(--azul);background:#4d8dff26}
+
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  @media(min-width:540px){.grade{grid-template-columns:repeat(4,1fr)}}
+  .pers{min-height:96px;border-radius:16px;border:2px solid var(--line);background:#08170e;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--tx)}
+  .pers .emo{font-size:38px;line-height:1.1}
+  .pers .nom{font-size:14px;font-weight:700;line-height:1.15;text-align:center}
+  .pers.sel{border-color:var(--amarelo);background:#ffd23f1f;box-shadow:0 0 0 2px #ffd23f55}
+  .pers:active{transform:scale(.97)}
+
+  label{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
+  label:first-of-type{margin-top:0}
+  input,select{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1px solid #ffffff33;background:#06130b;font-size:17px;outline:none}
+  input:focus,select:focus{border-color:var(--verde)}
+
+  .mesa{display:block;width:100%;text-align:left;border-radius:16px;border:2px solid var(--line);background:#08170e;padding:14px;margin-bottom:9px;color:var(--tx)}
+  .mesa b{font-size:18px;display:block}
+  .mesa small{color:var(--mut);font-size:14px}
+  .mesa.sel{border-color:var(--verde);background:#22c55e1a;box-shadow:0 0 0 2px #22c55e44}
+  .mesa .sit{font-weight:800}
+  .sit.jogando{color:var(--verde)} .sit.pausada{color:var(--amarelo)} .sit.aguardando{color:var(--azul)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #ffffff2b;border-radius:14px;padding:12px 16px;min-height:50px;font-weight:800;background:var(--card2);color:var(--tx)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.grande{width:100%;min-height:66px;font-size:21px;letter-spacing:.02em;border:0;border-radius:18px;color:#fff;
+    background:linear-gradient(135deg,var(--vermelho),var(--vermelho2));
+    box-shadow:0 8px 26px #e6394655}
+  .btn.verde{background:linear-gradient(135deg,#22c55e,#15803d);border:0;color:#04150a}
+  .btn.amarelo{background:var(--amarelo);border:0;color:#2a2100}
+  .btn.azul{background:var(--azul);border:0;color:#fff}
+  .btn.pequeno{min-height:44px;padding:8px 14px;font-size:15px}
+  .linha{display:flex;gap:9px;flex-wrap:wrap}
+  .linha .btn{flex:1 1 140px}
+
+  details{border:1px solid var(--line);border-radius:var(--rad);padding:6px 18px 14px;margin-bottom:14px;background:#0c2416}
+  summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;font-size:16px}
+  details .hint{margin-top:2px}
+
+  /* tela do jogo */
+  .ola{display:flex;align-items:center;gap:14px}
+  .ola .emo{font-size:52px;line-height:1;flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:20px;background:#e6394626;border:2px solid #e6394666}
+  .ola h2{margin:0;font-size:23px;line-height:1.15}
+  .ola p{margin:3px 0 0;color:var(--mut);font-size:14px}
+  .ola .pts{margin-left:auto;text-align:center;flex:none}
+  .ola .pts b{font-size:34px;line-height:1;color:var(--amarelo);display:block}
+  .ola .pts span{font-size:12px;color:var(--mut)}
+
+  .carta{background:linear-gradient(160deg,#173d29,#0e2a1a 60%,#2a1220);border:1px solid #ffffff2b;border-radius:22px;padding:20px;margin-bottom:14px}
+  .quem{font-size:14px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .quem b{display:block;font-size:26px;color:#fff;text-transform:none;letter-spacing:0;margin-top:2px}
+  .quem b.eu{color:var(--amarelo)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 10px}
+  .chip{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:999px;background:#ffffff14;border:1px solid var(--line)}
+  .chip.a{background:#ffd23f26;color:var(--amarelo);border-color:#ffd23f55}
+  .chip.b{background:#4d8dff26;color:#b9d2ff;border-color:#4d8dff66}
+  .chip.r{background:#e6394626;color:var(--rosa);border-color:#e6394666}
+  .carta h3{font-size:26px;line-height:1.15;margin:0 0 10px}
+  .carta .pergunta{font-size:19px;line-height:1.55;margin:0}
+  .dinamica{margin-top:14px;padding:13px 15px;border-radius:14px;background:#4d8dff1c;border:1px solid #4d8dff55}
+  .resposta{margin-top:14px;padding:15px;border-radius:14px;background:#22c55e17;border:1px solid #22c55e55}
+  .resposta .k{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);margin-bottom:6px}
+  .resposta p{margin:0 0 8px;line-height:1.55}
+  .resposta .exp{color:var(--mut);font-size:15px}
+  .fontes a{display:block;color:#b9d2ff;font-size:14px;margin-top:6px;padding:5px 0;word-break:break-word}
+  .espera{text-align:center;padding:30px 18px}
+  .espera .big{font-size:23px;font-weight:900;margin-bottom:6px}
+  .espera p{color:var(--mut);margin:0}
+
+  .rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .rank li{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line)}
+  .rank .pos{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font-weight:900;background:#ffffff14}
+  .rank li:nth-child(1) .pos{background:var(--amarelo);color:#2a2100}
+  .rank li:nth-child(2) .pos{background:#d7e0e6;color:#1a1f24}
+  .rank li:nth-child(3) .pos{background:#e09a5b;color:#2b1503}
+  .rank .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank .nm small{color:var(--amarelo);font-weight:800}
+  .rank .p{font-size:21px;font-weight:900}
+  .rank li.eu{border-color:#e6394688;background:#e6394614}
+
+  .pontos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .pontos .btn{min-height:58px;font-size:21px;flex-direction:column;gap:0;padding:6px 2px}
+  .pontos .btn small{font-size:11px;font-weight:700;opacity:.85}
+
+  #toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);opacity:0;z-index:50;max-width:min(92vw,520px);
+    padding:14px 18px;border-radius:16px;font-weight:700;text-align:center;
+    background:#14301f;border:1px solid #22c55e88;box-shadow:0 10px 34px #000a;transition:.22s;pointer-events:none}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{background:#3d1420;border-color:#e6394688}
+  .rodape{text-align:center;color:var(--mut);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="v">Brasil</span> <span class="a">em</span> <span class="r">Jogo</span></h1>
+    <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Conectando…</span></span>
+    <p>Aprender · argumentar · investigar — para todo mundo, sem dono.</p>
+  </header>
+
+  <!-- ============ ENTRADA ============ -->
+  <main id="telaEntrada">
+    <section class="card" id="cardPers">
+      <h2 class="step"><span class="n">1</span> Escolha seu personagem</h2>
+      <div class="genero" role="group" aria-label="Ela ou ele">
+        <button type="button" id="btnEla">♀ Ela</button>
+        <button type="button" id="btnEle" class="ele">♂ Ele</button>
+      </div>
+      <div class="grade" id="grade"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="n">2</span> Seu nome</h2>
+      <label for="nome">Como quer ser chamado(a)</label>
+      <input id="nome" maxlength="60" autocomplete="given-name" placeholder="Seu nome">
+      <label for="telefone">Telefone com DDD</label>
+      <input id="telefone" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national" placeholder="(31) 98765-4321">
+      <p class="hint" style="margin:8px 0 0">Só para reconhecer você quando voltar. Sem senha, sem burocracia.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="step red"><span class="n">3</span> Escolha a mesa</h2>
+      <div id="mesas"><p class="hint" style="margin:0">Procurando mesas abertas…</p></div>
+    </section>
+
+    <button class="btn grande" id="btnEntrar" type="button">ENTRAR E BRINCAR</button>
+
+    <details id="detCriar" style="margin-top:16px">
+      <summary>Quer criar uma mesa nova?</summary>
+      <p class="hint">Você cria, vira o administrador dela e chama a turma. Depois é só entrar com seu nome aí em cima.</p>
+      <label for="novaMesa">Nome da mesa</label>
+      <input id="novaMesa" maxlength="60" placeholder="Ex.: Família, Turma da rua…">
+      <button class="btn verde" id="btnCriar" type="button" style="width:100%;margin-top:12px">＋ Criar mesa</button>
+    </details>
+  </main>
+
+  <!-- ============ JOGO ============ -->
+  <main id="telaJogo" class="hidden">
+    <section class="card">
+      <div class="ola">
+        <div class="emo" id="meuEmoji">🙂</div>
+        <div style="min-width:0">
+          <h2 id="olaNome">Olá!</h2>
+          <p id="olaInfo">—</p>
+        </div>
+        <div class="pts"><b id="meusPontos">0</b><span>pontos</span></div>
+      </div>
+    </section>
+
+    <div id="cartaBox"></div>
+
+    <section class="card">
+      <h2 class="step" style="margin-bottom:4px">Na mesa agora</h2>
+      <p class="hint" id="mesaInfo">—</p>
+      <ul class="rank" id="placar"></ul>
+    </section>
+
+    <details id="detAdmin" class="hidden">
+      <summary>Administrar minha mesa</summary>
+      <div class="linha" style="margin-top:6px">
+        <button class="btn verde" id="admIniciar" type="button">▶ Iniciar / retomar</button>
+        <button class="btn" id="admPausar" type="button">⏸ Pausar</button>
+      </div>
+      <div class="linha" style="margin-top:9px">
+        <button class="btn amarelo" id="admSortear" type="button">🎴 Sortear carta</button>
+        <button class="btn azul" id="admRevelar" type="button">👁 Revelar resposta</button>
+        <button class="btn" id="admConcluir" type="button">✓ Concluir rodada</button>
+      </div>
+      <label for="pontuarQuem">Pontuar quem respondeu</label>
+      <select id="pontuarQuem"></select>
+      <div class="pontos">
+        <button class="btn" type="button" data-p="0">0<small>nada</small></button>
+        <button class="btn" type="button" data-p="1">1<small>parcial</small></button>
+        <button class="btn azul" type="button" data-p="2">2<small>bom</small></button>
+        <button class="btn amarelo" type="button" data-p="3">3<small>excelente</small></button>
+      </div>
+    </details>
+
+    <button class="btn pequeno" id="btnTrocar" type="button">Trocar jogador</button>
+  </main>
+
+  <p class="rodape">Não precisa entender de política. É só entrar e brincar.</p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyCVOflmMLTzgEUm9G7xb_Fkfds7-eIE_Pg-Z2RarG05X6rian1hpFb0ygr32WD4Xa3/exec';
+
+/* ---------- personagens: pessoas comuns, ela/ele ---------- */
+var PERSONAGENS = [
+  {id:'detetive',    ela:['Detetive','🕵️‍♀️'],     ele:['Detetive','🕵️‍♂️']},
+  {id:'professor',   ela:['Professora','👩‍🏫'],   ele:['Professor','👨‍🏫']},
+  {id:'reporter',    ela:['Repórter','🎤'],        ele:['Repórter','🎤']},
+  {id:'explorador',  ela:['Exploradora','🧭'],     ele:['Explorador','🧭']},
+  {id:'artista',     ela:['Artista','🎨'],         ele:['Artista','🎨']},
+  {id:'agricultor',  ela:['Agricultora','👩‍🌾'],  ele:['Agricultor','👨‍🌾']},
+  {id:'trabalhador', ela:['Trabalhadora','👷‍♀️'], ele:['Trabalhador','👷‍♂️']},
+  {id:'dolar',       ela:['Do Lar','🏠'],          ele:['Do Lar','🏠']},
+  {id:'defe',        ela:['De Fé','🙏'],           ele:['De Fé','🙏']},
+  {id:'moleque',     ela:['Moleca','🧢'],          ele:['Moleque','🧢']},
+  {id:'maluco',      ela:['Maluca','🤪'],          ele:['Maluco','🤪']},
+  {id:'centrado',    ela:['Centrada','🧘‍♀️'],     ele:['Centrado','🧘‍♂️']}
+];
+
+/* ---------- estado (celular lembra de você) ---------- */
+function lsGet(k){ try{ return localStorage.getItem('bj2_'+k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ v==null ? localStorage.removeItem('bj2_'+k) : localStorage.setItem('bj2_'+k,v); }catch(e){} }
+
+var S = {
+  panel:null, genero:'ela', personagem:null,
+  mesaSel:null, me:null, entrando:false
+};
+try{ S.me = JSON.parse(lsGet('me')||'null'); }catch(e){ S.me=null; }
+S.mesaSel = lsGet('mesaId') || null;
+try{
+  var salvo = JSON.parse(lsGet('personagem')||'null');
+  if(salvo && PERSONAGENS.some(function(p){return p.id===salvo.id;})){
+    S.personagem = salvo.id;
+    S.genero = salvo.genero==='ele' ? 'ele' : 'ela';
+  }
+}catch(e){}
+
+function $(id){ return document.getElementById(id); }
+function el(tag,cls,txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
+function tokenDaMesa(id){ return id ? (lsGet('token_'+id)||'') : ''; }
+function mesaAtual(){ return S.me ? (lsGet('mesaId')||S.mesaSel) : S.mesaSel; }
+function personagemAtual(){
+  var p = PERSONAGENS.filter(function(x){return x.id===S.personagem;})[0];
+  return p ? {id:p.id, nome:p[S.genero][0], emoji:p[S.genero][1]} : null;
+}
+
+var toastT;
+function toast(msg,err){
+  var t=$('toast'); t.textContent=msg; t.className='show'+(err?' err':'');
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.className=''; }, err?4200:2600);
+}
+
+/* ---------- API da base existente ---------- */
+function api(action, dados){
+  var mesaId = mesaAtual();
+  var corpo = {action:action, partidaId:mesaId||'', adminToken:tokenDaMesa(mesaId)};
+  if(dados) for(var k in dados) corpo[k]=dados[k];
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  return fetch(API_URL,{
+    method:'POST', redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(corpo),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){ return res.text(); }).then(function(txt){
+    if(timer) clearTimeout(timer);
+    var r; try{ r=JSON.parse(txt); }catch(e){ throw new Error('O servidor do jogo respondeu estranho. Tenta de novo.'); }
+    if(!r || !r.ok) throw new Error((r && r.error) || 'Algo deu errado. Tenta de novo.');
+    return r.data;
+  }).catch(function(e){
+    if(timer) clearTimeout(timer);
+    if(e && e.name==='AbortError') throw new Error('Demorou demais. Confere a internet e tenta de novo.');
+    if(e instanceof TypeError) throw new Error('Sem conexão com o jogo. Confere a internet.');
+    throw e;
+  });
+}
+
+/* ---------- polling leve: 1 consulta por vez, a cada 5s ---------- */
+var consultando=false, seq=0;
+function refresh(){
+  if(consultando) return Promise.resolve();
+  consultando=true;
+  var minhaSeq=++seq, mesaPedida=mesaAtual();
+  return api('painel',{admin: !!tokenDaMesa(mesaPedida)}).then(function(p){
+    if(minhaSeq!==seq) return;
+    S.panel=p; render();
+  }).catch(function(e){
+    if(!S.panel){ $('pillTxt').textContent='Sem conexão'; toast(e.message,true); }
+  }).then(function(){ consultando=false; });
+}
+setInterval(function(){ if(document.visibilityState==='visible') refresh(); }, 5000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') refresh(); });
+
+/* ---------- personagens na tela ---------- */
+function renderPersonagens(){
+  $('btnEla').classList.toggle('sel', S.genero==='ela');
+  $('btnEle').classList.toggle('sel', S.genero==='ele');
+  var g=$('grade'); g.innerHTML='';
+  PERSONAGENS.forEach(function(p){
+    var b=el('button','pers'+(S.personagem===p.id?' sel':''));
+    b.type='button';
+    b.setAttribute('aria-pressed', S.personagem===p.id ? 'true' : 'false');
+    b.appendChild(el('span','emo',p[S.genero][1]));
+    b.appendChild(el('span','nom',p[S.genero][0]));
+    b.addEventListener('click',function(){
+      S.personagem=p.id;
+      lsSet('personagem', JSON.stringify({id:p.id, genero:S.genero}));
+      renderPersonagens();
+    });
+    g.appendChild(b);
+  });
+}
+function trocarGenero(g){
+  S.genero=g;
+  if(S.personagem) lsSet('personagem', JSON.stringify({id:S.personagem, genero:g}));
+  renderPersonagens();
+}
+$('btnEla').addEventListener('click',function(){ trocarGenero('ela'); });
+$('btnEle').addEventListener('click',function(){ trocarGenero('ele'); });
+
+/* ---------- telefone com máscara ---------- */
+$('telefone').addEventListener('input',function(e){
+  var d=e.target.value.replace(/\D/g,'').slice(0,11), o=d;
+  if(d.length>2) o='('+d.slice(0,2)+') '+d.slice(2);
+  if(d.length>6) o='('+d.slice(0,2)+') '+d.slice(2,d.length===11?7:6)+'-'+d.slice(d.length===11?7:6);
+  e.target.value=o;
+});
+
+/* ---------- mesas (encerradas nunca aparecem) ---------- */
+function situacaoMesa(status){
+  if(status==='EM_ANDAMENTO') return ['Jogando agora','jogando'];
+  if(status==='PAUSADA') return ['Pausada','pausada'];
+  return ['Aguardando começar','aguardando'];
+}
+function mesasAbertas(){
+  return ((S.panel && S.panel.mesas) || []).filter(function(m){ return m.status!=='ENCERRADA'; });
+}
+function renderMesas(){
+  var box=$('mesas'); box.innerHTML='';
+  if(!S.panel){ box.appendChild(el('p','hint','Procurando mesas abertas…')); return; }
+  var mesas=mesasAbertas();
+  if(!mesas.length){
+    var p=el('p','hint','Nenhuma mesa aberta agora. Cria uma aqui embaixo e chama a turma! 👇');
+    p.style.margin='0'; box.appendChild(p);
+    $('detCriar').open=true;
+    return;
+  }
+  if(!mesas.some(function(m){return m.id===S.mesaSel;})) S.mesaSel=mesas[0].id;
+  mesas.forEach(function(m){
+    var sit=situacaoMesa(m.status);
+    var b=el('button','mesa'+(m.id===S.mesaSel?' sel':''));
+    b.type='button';
+    b.setAttribute('aria-pressed', m.id===S.mesaSel ? 'true' : 'false');
+    b.appendChild(el('b','',m.nome||'Brasil em Jogo'));
+    var s=el('small','');
+    var st=el('span','sit '+sit[1],sit[0]);
+    s.appendChild(st);
+    s.appendChild(document.createTextNode(' · '+(m.presentes||0)+'/'+(m.max||12)+' na mesa'));
+    b.appendChild(s);
+    b.addEventListener('click',function(){
+      if(S.mesaSel===m.id) return;
+      S.mesaSel=m.id; lsSet('mesaId',m.id);
+      renderMesas(); seq++; refresh();
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ---------- entrar e brincar ---------- */
+$('btnEntrar').addEventListener('click',function(){
+  if(S.entrando) return;
+  var pers=personagemAtual();
+  if(!pers){ toast('Primeiro escolhe seu personagem 👆',true); $('cardPers').scrollIntoView({behavior:'smooth'}); return; }
+  var nome=$('nome').value.trim(), tel=$('telefone').value;
+  if(nome.length<2){ toast('Escreve seu nome 🙂',true); $('nome').focus(); return; }
+  if(tel.replace(/\D/g,'').length<10){ toast('Telefone com DDD, por favor.',true); $('telefone').focus(); return; }
+  if(!S.mesaSel){ toast('Nenhuma mesa aberta. Cria uma aqui embaixo 👇',true); $('detCriar').open=true; return; }
+
+  S.entrando=true;
+  var btn=$('btnEntrar'); btn.disabled=true; btn.textContent='Entrando…';
+  lsSet('mesaId',S.mesaSel);
+  api('registrar',{nome:nome, telefone:tel}).then(function(r){
+    S.me={id:r.participante_id, nome:r.nome};
+    lsSet('me', JSON.stringify(S.me));
+    lsSet('mesaId', S.mesaSel);
+    lsSet('personagem', JSON.stringify({id:pers.id, genero:S.genero}));
+    toast((r.reentrada?'Que bom te ver de novo, ':'Bem-vindo(a), ')+r.nome+'! '+pers.emoji);
+    var depois = tokenDaMesa(S.mesaSel)
+      ? api('registrarAdmin',{nome:nome, telefone:tel}).catch(function(){})
+      : Promise.resolve();
+    return depois.then(function(){ seq++; return refresh(); });
+  }).catch(function(e){
+    toast(e.message,true);
+  }).then(function(){
+    S.entrando=false; btn.disabled=false; btn.textContent='ENTRAR E BRINCAR';
+    render();
+  });
+});
+
+/* ---------- criar mesa ---------- */
+$('btnCriar').addEventListener('click',function(){
+  var btn=this, nome=$('novaMesa').value.trim();
+  btn.disabled=true; btn.textContent='Criando…';
+  api('criarMesa',{nome:nome}).then(function(r){
+    S.me=null; lsSet('me',null);
+    S.mesaSel=r.partida_id; lsSet('mesaId',r.partida_id);
+    if(r.admin_token) lsSet('token_'+r.partida_id, r.admin_token);
+    $('novaMesa').value='';
+    $('detCriar').open=false;
+    toast('Mesa criada! Agora entra com seu nome 🎉');
+    seq++; return refresh();
+  }).catch(function(e){ toast(e.message,true); })
+  .then(function(){ btn.disabled=false; btn.textContent='＋ Criar mesa'; render(); });
+});
+
+/* ---------- trocar jogador ---------- */
+$('btnTrocar').addEventListener('click',function(){
+  S.me=null; lsSet('me',null);
+  render(); window.scrollTo(0,0);
+});
+
+/* ---------- administrar (só quem criou a mesa) ---------- */
+function acaoAdmin(btn, action, dados, msg){
+  btn.disabled=true;
+  api(action, dados||{pin:''}).then(function(r){
+    if(msg) toast(typeof msg==='function' ? msg(r) : msg);
+    seq++; return refresh();
+  }).catch(function(e){ toast(e.message,true); })
+  .then(function(){ btn.disabled=false; });
+}
+$('admIniciar').addEventListener('click',function(){ acaoAdmin(this,'statusPartida',{pin:'',status:'EM_ANDAMENTO'},'Partida ao vivo! ▶'); });
+$('admPausar').addEventListener('click',function(){ acaoAdmin(this,'statusPartida',{pin:'',status:'PAUSADA'},'Pausada. Respira 🙂'); });
+$('admSortear').addEventListener('click',function(){ acaoAdmin(this,'sortearCarta',{pin:''},'Carta sorteada 🎴'); });
+$('admRevelar').addEventListener('click',function(){ acaoAdmin(this,'revelar',{pin:''},'Resposta revelada 👁'); });
+$('admConcluir').addEventListener('click',function(){ acaoAdmin(this,'concluirRodada',{pin:''},'Rodada concluída ✓'); });
+document.querySelectorAll('.pontos [data-p]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var quem=$('pontuarQuem').value;
+    if(!quem){ toast('Escolhe quem pontuar.',true); return; }
+    acaoAdmin(b,'pontuar',{pin:'',participanteId:quem,pontos:Number(b.dataset.p)},
+      function(r){ return r.nome+': '+r.pontos+' ponto(s) 🎉'; });
+  });
+});
+
+/* ---------- tela do jogo ---------- */
+function statusJogo(p){
+  if(!p || !p.partida) return ['Sem mesa',''];
+  var s=p.partida.status;
+  if(s==='EM_ANDAMENTO') return ['Ao vivo','on'];
+  if(s==='PAUSADA') return ['Pausada','pause'];
+  if(s==='ABERTA') return ['Aguardando início',''];
+  return ['Encerrada','end'];
+}
+function meuJogador(){
+  if(!S.me || !S.panel) return null;
+  return (S.panel.jogadores||[]).filter(function(j){ return j.id===S.me.id; })[0] || null;
+}
+
+function renderCarta(){
+  var box=$('cartaBox'); box.innerHTML='';
+  var p=S.panel, r=p && p.rodada;
+  function espera(titulo,texto){
+    var c=el('section','card espera');
+    c.appendChild(el('div','big',titulo));
+    c.appendChild(el('p','',texto));
+    box.appendChild(c);
+  }
+  if(!p || !p.partida){ espera('Procurando sua mesa…','Um instante 🙂'); return; }
+  if(p.partida.status==='ENCERRADA'){ espera('Partida encerrada 🏁','Olha o placar final aqui embaixo. Para brincar de novo, toca em Trocar jogador e escolhe outra mesa.'); return; }
+  if(!r || !r.carta){
+    if(p.partida.status==='ABERTA') espera('A mesa está aberta! 🎉','Faltam '+(p.config?Math.max(0,(p.config.min||2)-(p.totalJogando||0)):0)+' para começar. Chama mais gente!');
+    else if(p.partida.status==='PAUSADA') espera('Pausado ⏸','Já já volta. Fica por aqui 🙂');
+    else espera('Prontos? 🎴','Quem administra a mesa vai sortear a primeira carta.');
+    return;
+  }
+  var k=r.carta, card=el('section','carta');
+  var quem=el('div','quem','Rodada '+(r.numero||'')+' · quem responde');
+  var souEu = r.respondente && S.me && r.respondente.id===S.me.id;
+  quem.appendChild(el('b', souEu?'eu':'', r.respondente ? (souEu?'Você! ':'')+r.respondente.nome : 'A definir'));
+  card.appendChild(quem);
+
+  var chips=el('div','chips');
+  if(k.categoria) chips.appendChild(el('span','chip a',k.categoria));
+  if(k.dificuldade) chips.appendChild(el('span','chip',String(k.dificuldade).replace(/_/g,' ')));
+  if(k.tipo) chips.appendChild(el('span','chip b',String(k.tipo).replace(/_/g,' ')));
+  if(p.partida.status==='PAUSADA') chips.appendChild(el('span','chip r','Pausada'));
+  card.appendChild(chips);
+
+  card.appendChild(el('h3','',k.titulo||''));
+  card.appendChild(el('p','pergunta',k.pergunta||''));
+
+  if(r.dinamica){
+    var d=el('div','dinamica');
+    d.appendChild(el('b','','🎲 '+(r.dinamica.nome||'')+' · '));
+    d.appendChild(document.createTextNode(r.dinamica.descricao||''));
+    card.appendChild(d);
+  }
+  if(r.status!=='ABERTA' && k.resposta_correta){
+    var a=el('div','resposta');
+    a.appendChild(el('div','k','Resposta'));
+    a.appendChild(el('p','',k.resposta_correta));
+    if(k.explicacao) a.appendChild(el('p','exp',k.explicacao));
+    if(k.fontes && k.fontes.length){
+      var f=el('div','fontes');
+      k.fontes.forEach(function(fonte){
+        if(!fonte || !fonte.url || !/^https?:\/\//i.test(fonte.url)) return;
+        var link=el('a','',(fonte.instituicao?fonte.instituicao+' — ':'')+(fonte.titulo||fonte.url));
+        link.href=fonte.url; link.target='_blank'; link.rel='noopener';
+        f.appendChild(link);
+      });
+      a.appendChild(f);
+    }
+    card.appendChild(a);
+  }
+  box.appendChild(card);
+}
+
+function renderJogo(){
+  var p=S.panel, pers=personagemAtual(), eu=meuJogador();
+  $('meuEmoji').textContent = pers ? pers.emoji : '🙂';
+  $('olaNome').textContent = 'Olá, '+((eu&&eu.nome)||(S.me&&S.me.nome)||'')+'!';
+  var st=statusJogo(p);
+  var mesaNome = (p && p.partida && p.partida.nome) || 'sua mesa';
+  $('olaInfo').textContent = (pers?pers.nome+' · ':'')+mesaNome+' · '+st[0]
+    + (p ? ' · '+(p.totalJogando||0)+'/'+((p.config&&p.config.max)||12)+' na mesa' : '');
+  $('meusPontos').textContent = eu ? eu.pontos : 0;
+
+  renderCarta();
+
+  var jogando=((p&&p.jogadores)||[]).filter(function(j){ return j.status==='JOGANDO'; });
+  $('mesaInfo').textContent = jogando.length
+    ? jogando.length+' jogando agora'
+    : 'Ninguém na mesa ainda.';
+  var ul=$('placar'); ul.innerHTML='';
+  if(!jogando.length) ul.appendChild(el('li','','—'));
+  jogando.forEach(function(j,i){
+    var souEu = S.me && j.id===S.me.id;
+    var li=el('li', souEu?'eu':'');
+    li.appendChild(el('div','pos',String(i+1)));
+    var nm=el('div','nm',j.nome);
+    if(souEu) nm.appendChild(el('small','','  (você) '+(pers?pers.emoji:'')));
+    li.appendChild(nm);
+    li.appendChild(el('div','p',String(j.pontos)));
+    ul.appendChild(li);
+  });
+
+  var souAdmin = !!(p && p.admin && tokenDaMesa(mesaAtual()));
+  $('detAdmin').classList.toggle('hidden', !souAdmin);
+  if(souAdmin){
+    var sel=$('pontuarQuem'), atual=sel.value;
+    sel.innerHTML='';
+    var lista = jogando.length ? jogando : ((p&&p.jogadores)||[]);
+    if(!lista.length){ var o0=el('option','','Sem jogadores'); o0.value=''; sel.appendChild(o0); }
+    lista.forEach(function(j){
+      var o=el('option','',j.nome+' ('+j.pontos+' pts)'); o.value=j.id; sel.appendChild(o);
+    });
+    var resp = p.rodada && p.rodada.respondente ? p.rodada.respondente.id : '';
+    if(atual && lista.some(function(j){return j.id===atual;})) sel.value=atual;
+    else if(resp) sel.value=resp;
+  }
+}
+
+function render(){
+  var p=S.panel, st=statusJogo(p);
+  $('pill').className='pill '+st[1];
+  $('pillTxt').textContent = p ? st[0]+(p.partida?' · '+(p.totalJogando||0)+'/'+((p.config&&p.config.max)||12):'') : 'Conectando…';
+  var noJogo=!!S.me;
+  $('telaEntrada').classList.toggle('hidden', noJogo);
+  $('telaJogo').classList.toggle('hidden', !noJogo);
+  if(noJogo) renderJogo(); else renderMesas();
+}
+
+/* ---------- começa ---------- */
+renderPersonagens();
+render();
+refresh();
+})();
+</script>
+</body>
+</html>
