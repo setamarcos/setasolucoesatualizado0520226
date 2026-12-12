@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Ronda de Cuidado | Seta Soluções</title>
+<style>
+  :root{
+    --bg:#0b1120; --card:#1e293b; --card2:#0f172a; --text:#f8fafc; --muted:#94a3b8;
+    --blue:#2563eb; --sky:#38bdf8; --orange:#f97316; --green:#10b981; --yellow:#eab308;
+    --red:#ef4444; --border:#334155; --whats:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  html{background:var(--bg)}
+  body{background:var(--bg);color:var(--text);padding:16px;max-width:520px;margin:0 auto;
+       padding-bottom:max(40px,calc(24px + env(safe-area-inset-bottom,0px)),calc(24px + var(--bottom-padding,0px)))}
+  button{font:inherit}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+  .header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);
+          padding:14px 16px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo-img{display:block;height:42px;width:auto;max-width:128px;object-fit:contain;background:#fff;
+            border-radius:8px;flex-shrink:1;min-width:0}
+  .brand-text h1{font-size:16px;font-weight:700;color:#fff;white-space:nowrap}
+  .brand-text p{font-size:12px;color:var(--muted)}
+  .clock-box{text-align:right;flex-shrink:0}
+  .clock-time{font-size:18px;font-weight:800;color:var(--sky);font-variant-numeric:tabular-nums}
+  .clock-date{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .greeting-box{background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);border-left:4px solid var(--orange);
+                padding:14px;border-radius:10px;margin-bottom:16px}
+  .greeting-title{font-size:18px;font-weight:700;margin-bottom:4px}
+  .greeting-quote{font-size:13px;color:var(--muted);line-height:1.4}
+
+  .alert-friend{background:rgba(234,179,8,.12);border:1px solid var(--yellow);padding:12px 14px;
+                border-radius:12px;margin-bottom:16px;display:none}
+  .alert-friend-title{font-size:13px;font-weight:700;color:#fde047;margin-bottom:6px}
+  .alert-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;
+              border-top:1px solid rgba(234,179,8,.2);font-size:13px}
+  .btn-mini{background:var(--yellow);color:#000;border:none;padding:8px 14px;min-height:36px;border-radius:8px;
+            font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+
+  .erro-box{background:rgba(239,68,68,.12);border:1px solid var(--red);padding:14px;border-radius:12px;
+            margin-bottom:16px;display:none}
+  .erro-box p{font-size:14px;line-height:1.45;color:#fecaca}
+  .erro-box button{margin-top:10px;background:var(--red);color:#fff;border:none;padding:10px 16px;min-height:40px;
+                   border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}
+
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);
+                 margin-bottom:10px;font-weight:700}
+  .cards-grid{display:flex;flex-direction:column;gap:12px}
+  .ronda-card{background:var(--card);border:1px solid var(--border);border-left:6px solid var(--muted);
+              border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;
+              gap:12px;width:100%;text-align:left;color:var(--text);cursor:pointer;transition:transform .1s}
+  .ronda-card:active{transform:scale(.98)}
+  .status-verde{border-left-color:var(--green)}
+  .status-amarelo{border-left-color:var(--yellow);background:rgba(234,179,8,.06)}
+  .status-vermelho{border-left-color:var(--red);background:rgba(239,68,68,.08)}
+  .status-futuro{border-left-color:#475569;opacity:.85}
+  .ronda-info{min-width:0}
+  .ronda-info h3{font-size:17px;font-weight:800}
+  .ronda-info p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
+  .badge{font-size:11px;padding:4px 8px;border-radius:20px;font-weight:700;white-space:nowrap;display:inline-block}
+  .badge-verde{background:rgba(16,185,129,.2);color:#6ee7b7}
+  .badge-amarelo{background:rgba(234,179,8,.2);color:#fde047}
+  .badge-vermelho{background:rgba(239,68,68,.2);color:#fca5a5}
+  .badge-cinza{background:#334155;color:#cbd5e1}
+
+  .btn-whats{width:100%;margin-top:18px;background:transparent;color:#86efac;border:1.5px solid var(--whats);
+             padding:14px;min-height:50px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;
+             display:flex;align-items:center;justify-content:center;gap:10px}
+  .btn-whats:active{background:rgba(34,197,94,.15)}
+  .btn-whats svg{width:20px;height:20px;flex-shrink:0}
+  .whats-aviso{display:none;margin-top:10px;font-size:13px;color:#fde047;text-align:center;line-height:1.4}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;
+                 justify-content:center;z-index:100}
+  .modal-sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px;
+               padding-bottom:max(20px,calc(16px + env(safe-area-inset-bottom,0px)),calc(16px + var(--bottom-padding,0px)));
+               border-top:2px solid var(--blue);animation:slideUp .2s ease-out;max-height:92dvh;overflow-y:auto}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){.modal-sheet{animation:none}.ronda-card{transition:none}}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-header h2{font-size:18px}
+  .close-btn{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer;
+             width:40px;height:40px;line-height:1;flex-shrink:0}
+  .field-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;display:block;
+               text-transform:uppercase;letter-spacing:.4px}
+  .btn-group{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+  .opt-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:10px 6px;min-height:48px;
+           border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;line-height:1.35}
+  .opt-btn.active{border-color:var(--blue);background:rgba(37,99,235,.25);color:#fff}
+  .opt-btn.active-green{border-color:var(--green);background:rgba(16,185,129,.25)}
+  .opt-btn.active-red{border-color:var(--red);background:rgba(239,68,68,.25)}
+  .extra-box{display:none;margin-bottom:14px}
+  input[type="time"],input[type="text"]{width:100%;background:var(--card2);border:1px solid var(--border);
+    color:#fff;padding:12px;min-height:48px;border-radius:10px;font-size:16px}
+  .motivos-rapidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag-motivo{background:#334155;border:none;color:#f8fafc;padding:9px 12px;min-height:38px;border-radius:8px;
+              font-size:13px;cursor:pointer}
+  .btn-save{width:100%;background:var(--green);color:#000;border:none;padding:15px;min-height:54px;border-radius:12px;
+            font-size:16px;font-weight:800;cursor:pointer;margin-top:16px}
+  .btn-save:disabled{opacity:.5;cursor:not-allowed}
+  .loader{text-align:center;padding:30px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+  <!-- CABEÇALHO VIVO -->
+  <div class="header">
+    <div class="brand">
+      <!-- Logo real da Seta Soluções (a mesma do Brasil em Jogo simples) -->
+      <img class="logo-img" src="https://www.setasolucoes.com.br/brasilemjogo/logo.png" alt="Seta Soluções" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <h1>Ronda Joaquim</h1>
+        <p>Seta Soluções • Controle Pessoal</p>
+      </div>
+    </div>
+    <div class="clock-box">
+      <div class="clock-time" id="relogioHora">--:--:--</div>
+      <div class="clock-date" id="relogioData">--/--/----</div>
+    </div>
+  </div>
+
+  <!-- SAUDAÇÃO AMIGA -->
+  <div class="greeting-box">
+    <div class="greeting-title" id="saudacaoTexto">Olá, Marquinhos</div>
+    <div class="greeting-quote" id="fraseDia">Carregando seu painel de cuidado...</div>
+  </div>
+
+  <!-- ERRO DE CONEXÃO (na tela, sem travar) -->
+  <div class="erro-box" id="boxErro" role="alert">
+    <p id="erroTexto">Não consegui falar com a planilha agora. Confira a internet e tente de novo.</p>
+    <button type="button" onclick="tentarDeNovo()">Tentar de novo</button>
+  </div>
+
+  <!-- ALERTA AMIGO DE PENDÊNCIAS -->
+  <div class="alert-friend" id="boxPendencias">
+    <div class="alert-friend-title">Fala Marquinhos, ficaram rondas em aberto para atualizar:</div>
+    <div id="listaPendencias"></div>
+  </div>
+
+  <!-- LISTA DE RONDAS DO DIA -->
+  <div class="section-title">Rondas de Hoje</div>
+  <div id="loadingBox" class="loader">Sincronizando com a planilha...</div>
+  <div class="cards-grid" id="cardsContainer"></div>
+
+  <!-- SAÍDA PRO WHATSAPP -->
+  <button type="button" class="btn-whats" id="btnWhats" onclick="enviarResumoWhats()">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.5 4.1 1.6 5.9L.1 24l6.3-1.6A11.8 11.8 0 0 0 12 23.8c6.5 0 11.8-5.3 11.8-11.8S18.5.2 12 .2"/></svg>
+    Enviar resumo no WhatsApp
+  </button>
+  <p class="whats-aviso" id="whatsAviso">Aguarde sincronizar com a planilha para montar o resumo.</p>
+
+  <!-- MODAL DE REGISTRO SEM TRAVAS -->
+  <div class="modal-overlay" id="modalRegistro">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <div class="modal-header">
+        <h2 id="modalTitulo">Ronda 09:00</h2>
+        <button type="button" class="close-btn" onclick="fecharModal()" aria-label="Fechar">&times;</button>
+      </div>
+
+      <span class="field-label">1. Quando você olhou?</span>
+      <div class="btn-group">
+        <button type="button" class="opt-btn active" id="btnQuandoAgora" onclick="selecionarQuando('agora')">Agora mesmo</button>
+        <button type="button" class="opt-btn" id="btnQuandoCedo" onclick="selecionarQuando('cedo')">Mais cedo</button>
+        <button type="button" class="opt-btn" id="btnQuandoNao" onclick="selecionarQuando('nao')">Não olhei</button>
+      </div>
+
+      <div class="extra-box" id="boxHoraReal">
+        <label class="field-label" for="inputHoraReal">Que horas você visualizou?</label>
+        <input type="time" id="inputHoraReal">
+      </div>
+
+      <div id="secCamera">
+        <span class="field-label">2. Status da Câmera e Visualização</span>
+        <div class="btn-group">
+          <button type="button" class="opt-btn active-green" id="btnCamOk" onclick="selecionarCamera('ON','Tudo OK')">Câmera ON<br>Tudo OK</button>
+          <button type="button" class="opt-btn" id="btnCamOff" onclick="selecionarCamera('OFF','Atenção')">Câmera OFF<br>Sem Sinal</button>
+          <button type="button" class="opt-btn" id="btnCamAtencao" onclick="selecionarCamera('ON','Atenção')">Câmera ON<br>Atenção</button>
+        </div>
+      </div>
+
+      <label class="field-label" for="inputObs">3. Observação ou Motivo (Opcional)</label>
+      <input type="text" id="inputObs" placeholder="Toque numa tag ou digite se quiser...">
+      <div class="motivos-rapidos">
+        <button type="button" class="tag-motivo" onclick="addMotivo('Trabalho / Rua')">Trabalho / Rua</button>
+        <button type="button" class="tag-motivo" onclick="addMotivo('Sem Internet')">Sem Internet</button>
+        <button type="button" class="tag-motivo" onclick="addMotivo('Esquecimento')">Esquecimento</button>
+        <button type="button" class="tag-motivo" onclick="addMotivo('Tudo tranquilo')">Tudo tranquilo</button>
+      </div>
+
+      <button type="button" class="btn-save" id="btnSalvar" onclick="salvarPonto()">CONFIRMAR REGISTRO</button>
+    </div>
+  </div>
+
+<script>
+  // URL da implantação para funcionar também quando subir no GitHub Pages
+  var API_URL = 'https://script.google.com/macros/s/AKfycby--j5wSXhhoFjlybE7W4vZTH7e4HeNC0Pw6Zt5RLhxvq1LsGpDQNACC9GKKGo4Td6S/exec';
+  var IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+  var FRASES = [
+    "Presença constante vale mais que perfeição. Um clique de cada vez.",
+    "Sistema ativo e operando. Leva menos de 10 segundos para conferir.",
+    "Disciplina é criar ferramentas que trabalham a seu favor.",
+    "Cuidado técnico e atenção: tudo sob controle hoje, Marquinhos."
+  ];
+
+  var estadoApp = null;
+  var turnoSelecionado = '';
+  var dataSelecionada = '';
+  var modoQuando = 'agora';
+  var estadoCam = 'ON';
+  var situacaoCam = 'Tudo OK';
+
+  function esc(v){
+    return String(v == null ? '' : v)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // Relógio ao vivo + Saudação
+  function atualizarRelogio(){
+    var agora = new Date();
+    document.getElementById('relogioHora').innerText = agora.toLocaleTimeString('pt-BR');
+    document.getElementById('relogioData').innerText = agora.toLocaleDateString('pt-BR');
+    var hora = agora.getHours();
+    var saudacao = 'Boa noite, Marquinhos';
+    if (hora >= 5 && hora < 12) saudacao = 'Bom dia, Marquinhos';
+    else if (hora >= 12 && hora < 18) saudacao = 'Boa tarde, Marquinhos';
+    document.getElementById('saudacaoTexto').innerText = saudacao;
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+  document.getElementById('fraseDia').innerText = FRASES[new Date().getDate() % FRASES.length];
+
+  function mostrarErro(msg){
+    document.getElementById('erroTexto').innerText = msg;
+    document.getElementById('boxErro').style.display = 'block';
+    document.getElementById('loadingBox').style.display = 'none';
+  }
+  function esconderErro(){
+    document.getElementById('boxErro').style.display = 'none';
+  }
+  function tentarDeNovo(){
+    esconderErro();
+    if (!estadoApp) document.getElementById('loadingBox').style.display = 'block';
+    carregarDados();
+  }
+
+  // Comunicação Híbrida (Apps Script Nativo OU Fetch GitHub Pages) — contrato preservado
+  function chamarBackend(acao, payload, callback){
+    if (IS_GAS) {
+      if (acao === 'getEstado') {
+        google.script.run
+          .withSuccessHandler(callback)
+          .withFailureHandler(function(){ mostrarErro('Não consegui falar com a planilha agora. Tente de novo.'); liberarSalvar(); })
+          .obterEstadoAtual();
+      } else {
+        google.script.run
+          .withSuccessHandler(callback)
+          .withFailureHandler(function(){ mostrarErro('Não consegui salvar agora. Confira e tente de novo.'); liberarSalvar(); })
+          .registrarPonto(payload);
+      }
+    } else {
+      if (acao === 'getEstado') {
+        fetch(API_URL + '?action=getEstado')
+          .then(function(r){ return r.json(); })
+          .then(callback)
+          .catch(function(){ mostrarErro('Não consegui falar com a planilha agora. Confira a internet e tente de novo.'); });
+      } else {
+        fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        })
+        .then(function(r){ return r.json(); })
+        .then(callback)
+        .catch(function(){ mostrarErro('Não consegui salvar agora. Confira a internet e tente de novo.'); liberarSalvar(); });
+      }
+    }
+  }
+
+  function carregarDados(){
+    chamarBackend('getEstado', null, function(res){
+      if (!res || !res.turnos) { mostrarErro('A planilha respondeu de um jeito inesperado. Tente de novo.'); return; }
+      estadoApp = res;
+      esconderErro();
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('whatsAviso').style.display = 'none';
+      renderizarTela();
+    });
+  }
+
+  function renderizarTela(){
+    var container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+
+    // Pendências anteriores (Alerta Amigo)
+    var boxPend = document.getElementById('boxPendencias');
+    var listaPend = document.getElementById('listaPendencias');
+    if (estadoApp.pendencias && estadoApp.pendencias.length > 0) {
+      boxPend.style.display = 'block';
+      listaPend.innerHTML = '';
+      estadoApp.pendencias.forEach(function(p){
+        var item = document.createElement('div');
+        item.className = 'alert-item';
+        var texto = document.createElement('span');
+        texto.innerHTML = 'Dia <b>' + esc(p.data) + '</b> às <b>' + esc(p.turno) + '</b>';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-mini';
+        btn.innerText = 'Atualizar';
+        btn.addEventListener('click', function(){ abrirModal(p.turno, p.data); });
+        item.appendChild(texto);
+        item.appendChild(btn);
+        listaPend.appendChild(item);
+      });
+    } else {
+      boxPend.style.display = 'none';
+    }
+
+    // Os 4 turnos do dia
+    var agora = new Date();
+    var minAtual = agora.getHours() * 60 + agora.getMinutes();
+
+    estadoApp.turnos.forEach(function(turno, i){
+      var reg = estadoApp.registrosHoje ? estadoApp.registrosHoje[turno] : null;
+      var partes = String(turno).split(':').map(Number);
+      var minTurno = partes[0] * 60 + partes[1];
+
+      var classeCard = 'status-futuro';
+      var badgeClasse = 'badge-cinza';
+      var badgeTexto = 'Aguardando horário';
+      var desc = 'Toque para registrar quando olhar';
+
+      if (reg) {
+        if (reg.statusAcesso === 'Não Acessado') {
+          classeCard = 'status-vermelho';
+          badgeClasse = 'badge-vermelho';
+          badgeTexto = 'Não Acessado';
+          desc = reg.obs ? 'Motivo: ' + reg.obs : 'Sem motivo registrado';
+        } else if (reg.camera === 'OFF' || reg.situacao === 'Atenção') {
+          classeCard = 'status-vermelho';
+          badgeClasse = 'badge-vermelho';
+          badgeTexto = 'Câmera ' + reg.camera + ' • ' + reg.situacao;
+          desc = 'Visualizado às ' + reg.horaReal + (reg.obs ? ' • ' + reg.obs : '');
+        } else {
+          classeCard = 'status-verde';
+          badgeClasse = 'badge-verde';
+          badgeTexto = 'Concluído (' + reg.horaReal + ')';
+          desc = 'Câmera ON • Tudo OK' + (reg.obs ? ' • ' + reg.obs : '');
+        }
+      } else {
+        // Sem registro ainda: tolerância de 15 min
+        if (minAtual > minTurno + estadoApp.tolerancia) {
+          classeCard = 'status-amarelo';
+          badgeClasse = 'badge-amarelo';
+          badgeTexto = 'Em aberto (+15 min)';
+          desc = 'Sem trava: toque para registrar agora ou informar hora';
+        } else if (minAtual >= minTurno) {
+          classeCard = 'status-amarelo';
+          badgeClasse = 'badge-amarelo';
+          badgeTexto = 'Hora da Ronda!';
+          desc = 'Janela ativa agora';
+        }
+      }
+
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ronda-card ' + classeCard;
+      card.innerHTML =
+        '<span class="ronda-info"><h3>Ronda 0' + (i + 1) + ' • ' + esc(turno) + '</h3>' +
+        '<p>' + esc(desc) + '</p></span>' +
+        '<span class="badge ' + badgeClasse + '">' + esc(badgeTexto) + '</span>';
+      card.addEventListener('click', function(){ abrirModal(turno, estadoApp.hoje); });
+      container.appendChild(card);
+    });
+  }
+
+  function abrirModal(turno, data){
+    turnoSelecionado = turno;
+    dataSelecionada = data;
+    document.getElementById('modalTitulo').innerText = 'Ronda ' + turno + ' (' + data + ')';
+    document.getElementById('inputObs').value = '';
+    document.getElementById('inputHoraReal').value = turno;
+    // Dia anterior já abre sugerindo "Mais cedo"
+    if (estadoApp && data !== estadoApp.hoje) selecionarQuando('cedo');
+    else selecionarQuando('agora');
+    selecionarCamera('ON', 'Tudo OK');
+    document.getElementById('modalRegistro').style.display = 'flex';
+  }
+
+  function fecharModal(){
+    document.getElementById('modalRegistro').style.display = 'none';
+  }
+  document.getElementById('modalRegistro').addEventListener('click', function(e){
+    if (e.target === this) fecharModal();
+  });
+
+  function selecionarQuando(modo){
+    modoQuando = modo;
+    ['btnQuandoAgora','btnQuandoCedo','btnQuandoNao'].forEach(function(id){
+      document.getElementById(id).classList.remove('active');
+    });
+    if (modo === 'agora') {
+      document.getElementById('btnQuandoAgora').classList.add('active');
+      document.getElementById('boxHoraReal').style.display = 'none';
+      document.getElementById('secCamera').style.display = 'block';
+    } else if (modo === 'cedo') {
+      document.getElementById('btnQuandoCedo').classList.add('active');
+      document.getElementById('boxHoraReal').style.display = 'block';
+      document.getElementById('secCamera').style.display = 'block';
+    } else {
+      document.getElementById('btnQuandoNao').classList.add('active');
+      document.getElementById('boxHoraReal').style.display = 'none';
+      document.getElementById('secCamera').style.display = 'none';
+    }
+  }
+
+  function selecionarCamera(cam, sit){
+    estadoCam = cam;
+    situacaoCam = sit;
+    ['btnCamOk','btnCamOff','btnCamAtencao'].forEach(function(id){
+      document.getElementById(id).classList.remove('active-green','active-red');
+    });
+    if (cam === 'ON' && sit === 'Tudo OK') document.getElementById('btnCamOk').classList.add('active-green');
+    else if (cam === 'OFF') document.getElementById('btnCamOff').classList.add('active-red');
+    else document.getElementById('btnCamAtencao').classList.add('active-red');
+  }
+
+  function addMotivo(texto){
+    document.getElementById('inputObs').value = texto;
+  }
+
+  function liberarSalvar(){
+    var btn = document.getElementById('btnSalvar');
+    btn.disabled = false;
+    btn.innerText = 'CONFIRMAR REGISTRO';
+  }
+
+  function salvarPonto(){
+    var btn = document.getElementById('btnSalvar');
+    btn.disabled = true;
+    btn.innerText = 'SALVANDO...';
+
+    var agora = new Date();
+    var horaAtualStr = agora.toTimeString().slice(0, 5);
+
+    var statusAcesso = 'No Prazo';
+    var horaReal = horaAtualStr;
+    var camFinal = estadoCam;
+    var sitFinal = situacaoCam;
+
+    if (modoQuando === 'cedo') {
+      statusAcesso = 'Retroativo';
+      horaReal = document.getElementById('inputHoraReal').value || turnoSelecionado;
+    } else if (modoQuando === 'nao') {
+      statusAcesso = 'Não Acessado';
+      horaReal = '-';
+      camFinal = 'N/A';
+      sitFinal = 'Pendente';
+    }
+
+    var payload = {
+      data: dataSelecionada,
+      turno: turnoSelecionado,
+      horaReal: horaReal,
+      statusAcesso: statusAcesso,
+      camera: camFinal,
+      situacao: sitFinal,
+      obs: document.getElementById('inputObs').value.trim()
+    };
+
+    chamarBackend('salvar', payload, function(res){
+      liberarSalvar();
+      if (!res || !res.turnos) { mostrarErro('Salvei, mas a resposta veio estranha. Toque em Tentar de novo para conferir.'); fecharModal(); return; }
+      estadoApp = res;
+      esconderErro();
+      fecharModal();
+      renderizarTela();
+    });
+  }
+
+  // Saída pro WhatsApp: monta o resumo e abre o WhatsApp para conferir.
+  // Nada é enviado automaticamente; quem escolhe o contato e envia é você.
+  function enviarResumoWhats(){
+    var aviso = document.getElementById('whatsAviso');
+    if (!estadoApp || !estadoApp.turnos) {
+      aviso.style.display = 'block';
+      return;
+    }
+    aviso.style.display = 'none';
+
+    var agora = new Date();
+    var minAtual = agora.getHours() * 60 + agora.getMinutes();
+    var linhas = ['Ronda Joaquim — ' + estadoApp.hoje, ''];
+
+    estadoApp.turnos.forEach(function(turno, i){
+      var reg = estadoApp.registrosHoje ? estadoApp.registrosHoje[turno] : null;
+      var partes = String(turno).split(':').map(Number);
+      var minTurno = partes[0] * 60 + partes[1];
+      var situacao;
+      if (reg) {
+        if (reg.statusAcesso === 'Não Acessado') {
+          situacao = 'não acessada' + (reg.obs ? ' (' + reg.obs + ')' : '');
+        } else if (reg.camera === 'OFF' || reg.situacao === 'Atenção') {
+          situacao = 'atenção — câmera ' + reg.camera + ', visto às ' + reg.horaReal + (reg.obs ? ' (' + reg.obs + ')' : '');
+        } else {
+          situacao = 'concluída às ' + reg.horaReal + ' — câmera ON, tudo OK' + (reg.obs ? ' (' + reg.obs + ')' : '');
+        }
+      } else if (minAtual > minTurno + estadoApp.tolerancia) {
+        situacao = 'em aberto';
+      } else if (minAtual >= minTurno) {
+        situacao = 'hora da ronda';
+      } else {
+        situacao = 'aguardando horário';
+      }
+      linhas.push('Ronda 0' + (i + 1) + ' • ' + turno + ': ' + situacao);
+    });
+
+    if (estadoApp.pendencias && estadoApp.pendencias.length > 0) {
+      linhas.push('');
+      linhas.push('Em aberto de antes:');
+      estadoApp.pendencias.forEach(function(p){
+        linhas.push('- ' + p.data + ' às ' + p.turno);
+      });
+    }
+
+    var texto = linhas.join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+  }
+
+  // Inicia carregando estado
+  carregarDados();
+</script>
+</body>
+</html>
