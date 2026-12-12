@@ -262,6 +262,32 @@ var PERSONAGENS = [
 /* ---------- estado (celular lembra de você) ---------- */
 function lsGet(k){ try{ return localStorage.getItem('bj2_'+k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ v==null ? localStorage.removeItem('bj2_'+k) : localStorage.setItem('bj2_'+k,v); }catch(e){} }
+function lsLegado(k){ try{ return localStorage.getItem('bj_'+k); }catch(e){ return null; } }
+
+/* Migração da versão antiga (prefixo bj_): copia mesa, jogador e token de
+   administrador para as chaves novas (bj2_), sem apagar as antigas.
+   Assim, trocar o index.html no GitHub não faz ninguém perder a mesa
+   que administra nem a sessão de jogador. Roda antes da 1ª consulta. */
+(function migrarLegado(){
+  if(!lsGet('mesaId')){
+    var mesaAntiga = lsLegado('partidaId');
+    if(mesaAntiga) lsSet('mesaId', mesaAntiga);
+  }
+  var mesaId = lsGet('mesaId');
+  if(mesaId && !lsGet('token_'+mesaId)){
+    var tokenAntigo = lsLegado('adminToken_'+mesaId);
+    if(tokenAntigo) lsSet('token_'+mesaId, tokenAntigo);
+  }
+  if(!lsGet('me')){
+    var meAntigo = lsLegado('me');
+    if(meAntigo){
+      try{
+        var jogador = JSON.parse(meAntigo);
+        if(jogador && jogador.id && jogador.nome) lsSet('me', meAntigo);
+      }catch(e){}
+    }
+  }
+})();
 
 var S = {
   panel:null, genero:'ela', personagem:null,
@@ -276,10 +302,19 @@ try{
     S.genero = salvo.genero==='ele' ? 'ele' : 'ela';
   }
 }catch(e){}
+if(S.me && !S.personagem) S.personagem = PERSONAGENS[0].id;
 
 function $(id){ return document.getElementById(id); }
 function el(tag,cls,txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
-function tokenDaMesa(id){ return id ? (lsGet('token_'+id)||'') : ''; }
+function tokenDaMesa(id){
+  if(!id) return '';
+  var token = lsGet('token_'+id);
+  if(!token){
+    token = lsLegado('adminToken_'+id);
+    if(token) lsSet('token_'+id, token);
+  }
+  return token || '';
+}
 function mesaAtual(){ return S.me ? (lsGet('mesaId')||S.mesaSel) : S.mesaSel; }
 function personagemAtual(){
   var p = PERSONAGENS.filter(function(x){return x.id===S.personagem;})[0];
@@ -297,21 +332,18 @@ function api(action, dados){
   var mesaId = mesaAtual();
   var corpo = {action:action, partidaId:mesaId||'', adminToken:tokenDaMesa(mesaId)};
   if(dados) for(var k in dados) corpo[k]=dados[k];
-  var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  /* Igual à versão antiga que conecta: sem AbortController/signal,
+     porque o Apps Script redireciona e o abort derrubava a chamada. */
   return fetch(API_URL,{
     method:'POST', redirect:'follow',
     headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(corpo),
-    signal: ctrl ? ctrl.signal : undefined
+    body:JSON.stringify(corpo)
   }).then(function(res){ return res.text(); }).then(function(txt){
-    if(timer) clearTimeout(timer);
-    var r; try{ r=JSON.parse(txt); }catch(e){ throw new Error('O servidor do jogo respondeu estranho. Tenta de novo.'); }
+    var r; try{ r=JSON.parse(txt); }catch(e){ console.error('Resposta estranha do jogo:', e, txt); throw new Error('O servidor do jogo respondeu estranho. Tenta de novo.'); }
     if(!r || !r.ok) throw new Error((r && r.error) || 'Algo deu errado. Tenta de novo.');
     return r.data;
   }).catch(function(e){
-    if(timer) clearTimeout(timer);
-    if(e && e.name==='AbortError') throw new Error('Demorou demais. Confere a internet e tenta de novo.');
+    console.error('Erro na ligação com o jogo:', e);
     if(e instanceof TypeError) throw new Error('Sem conexão com o jogo. Confere a internet.');
     throw e;
   });
