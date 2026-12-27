@@ -69,6 +69,14 @@
   .badge-vermelho{background:rgba(239,68,68,.2);color:#fca5a5}
   .badge-cinza{background:#334155;color:#cbd5e1}
 
+  /* === NOVO: LOTE - só acrescentado, não altera o original === */
+  .batch-bar{display:none;background:rgba(37,99,235,.18);border:1px solid var(--blue);padding:12px;border-radius:12px;margin-bottom:16px}
+  .batch-bar p{font-size:13px;font-weight:700;margin-bottom:10px}
+  .batch-bar button{width:100%;background:var(--blue);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
+  .batch-bar button:disabled{opacity:.5}
+  .check-batch{width:22px;height:22px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+  .ronda-check-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+
   .btn-whats{width:100%;margin-top:18px;background:transparent;color:#86efac;border:1.5px solid var(--whats);
              padding:14px;min-height:50px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;
              display:flex;align-items:center;justify-content:center;gap:10px}
@@ -109,10 +117,8 @@
 </head>
 <body>
 
-  <!-- CABEÇALHO VIVO -->
   <div class="header">
     <div class="brand">
-      <!-- Logo real da Seta Soluções (a mesma do Brasil em Jogo simples) -->
       <img class="logo-img" src="https://www.setasolucoes.com.br/brasilemjogo/logo.png" alt="Seta Soluções" onerror="this.style.display='none'">
       <div class="brand-text">
         <h1>Ronda Joaquim</h1>
@@ -125,56 +131,53 @@
     </div>
   </div>
 
-  <!-- SAUDAÇÃO AMIGA -->
   <div class="greeting-box">
     <div class="greeting-title" id="saudacaoTexto">Olá, Marquinhos</div>
     <div class="greeting-quote" id="fraseDia">Carregando seu painel de cuidado...</div>
   </div>
 
-  <!-- ERRO DE CONEXÃO (na tela, sem travar) -->
   <div class="erro-box" id="boxErro" role="alert">
     <p id="erroTexto">Não consegui falar com a planilha agora. Confira a internet e tente de novo.</p>
     <button type="button" onclick="tentarDeNovo()">Tentar de novo</button>
   </div>
 
-  <!-- ALERTA AMIGO DE PENDÊNCIAS -->
+  <!-- NOVO: BARRA DE LOTE -->
+  <div class="batch-bar" id="batchBar">
+    <p id="batchTexto">Selecionados: 0 / 5</p>
+    <button type="button" id="btnAbrirLote" onclick="abrirModalLote()" disabled>Aplicar a mesma informação para os selecionados</button>
+  </div>
+
   <div class="alert-friend" id="boxPendencias">
     <div class="alert-friend-title">Fala Marquinhos, ficaram rondas em aberto para atualizar:</div>
     <div id="listaPendencias"></div>
   </div>
 
-  <!-- LISTA DE RONDAS DO DIA -->
   <div class="section-title">Rondas de Hoje</div>
   <div id="loadingBox" class="loader">Sincronizando com a planilha...</div>
   <div class="cards-grid" id="cardsContainer"></div>
 
-  <!-- SAÍDA PRO WHATSAPP -->
   <button type="button" class="btn-whats" id="btnWhats" onclick="enviarResumoWhats()">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.5 4.1 1.6 5.9L.1 24l6.3-1.6A11.8 11.8 0 0 0 12 23.8c6.5 0 11.8-5.3 11.8-11.8S18.5.2 12 .2"/></svg>
     Enviar resumo no WhatsApp
   </button>
   <p class="whats-aviso" id="whatsAviso">Aguarde sincronizar com a planilha para montar o resumo.</p>
 
-  <!-- MODAL DE REGISTRO SEM TRAVAS -->
   <div class="modal-overlay" id="modalRegistro">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
       <div class="modal-header">
         <h2 id="modalTitulo">Ronda 09:00</h2>
         <button type="button" class="close-btn" onclick="fecharModal()" aria-label="Fechar">&times;</button>
       </div>
-
       <span class="field-label">1. Quando você olhou?</span>
       <div class="btn-group">
         <button type="button" class="opt-btn active" id="btnQuandoAgora" onclick="selecionarQuando('agora')">Agora mesmo</button>
         <button type="button" class="opt-btn" id="btnQuandoCedo" onclick="selecionarQuando('cedo')">Mais cedo</button>
         <button type="button" class="opt-btn" id="btnQuandoNao" onclick="selecionarQuando('nao')">Não olhei</button>
       </div>
-
       <div class="extra-box" id="boxHoraReal">
         <label class="field-label" for="inputHoraReal">Que horas você visualizou?</label>
         <input type="time" id="inputHoraReal">
       </div>
-
       <div id="secCamera">
         <span class="field-label">2. Status da Câmera e Visualização</span>
         <div class="btn-group">
@@ -183,7 +186,6 @@
           <button type="button" class="opt-btn" id="btnCamAtencao" onclick="selecionarCamera('ON','Atenção')">Câmera ON<br>Atenção</button>
         </div>
       </div>
-
       <label class="field-label" for="inputObs">3. Observação ou Motivo (Opcional)</label>
       <input type="text" id="inputObs" placeholder="Toque numa tag ou digite se quiser...">
       <div class="motivos-rapidos">
@@ -192,23 +194,51 @@
         <button type="button" class="tag-motivo" onclick="addMotivo('Esquecimento')">Esquecimento</button>
         <button type="button" class="tag-motivo" onclick="addMotivo('Tudo tranquilo')">Tudo tranquilo</button>
       </div>
-
       <button type="button" class="btn-save" id="btnSalvar" onclick="salvarPonto()">CONFIRMAR REGISTRO</button>
     </div>
   </div>
 
+  <!-- NOVO: MODAL DE LOTE - reaproveita o mesmo layout, não altera o modal original -->
+  <div class="modal-overlay" id="modalLote">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modalLoteTitulo">Editar em lote</h2>
+        <button type="button" class="close-btn" onclick="fecharModalLote()" aria-label="Fechar">&times;</button>
+      </div>
+      <p id="modalLoteLista" style="font-size:13px;color:var(--muted);margin-bottom:16px"></p>
+      <span class="field-label">1. Quando você olhou?</span>
+      <div class="btn-group">
+        <button type="button" class="opt-btn active" id="btnLoteAgora" onclick="selecionarQuandoLote('agora')">Agora mesmo</button>
+        <button type="button" class="opt-btn" id="btnLoteCedo" onclick="selecionarQuandoLote('cedo')">Mais cedo</button>
+        <button type="button" class="opt-btn" id="btnLoteNao" onclick="selecionarQuandoLote('nao')">Não olhei</button>
+      </div>
+      <div class="extra-box" id="boxHoraRealLote">
+        <label class="field-label" for="inputHoraRealLote">Que horas você visualizou?</label>
+        <input type="time" id="inputHoraRealLote">
+      </div>
+      <div id="secCameraLote">
+        <span class="field-label">2. Status da Câmera e Visualização</span>
+        <div class="btn-group">
+          <button type="button" class="opt-btn active-green" id="btnLoteCamOk" onclick="selecionarCameraLote('ON','Tudo OK')">Câmera ON<br>Tudo OK</button>
+          <button type="button" class="opt-btn" id="btnLoteCamOff" onclick="selecionarCameraLote('OFF','Atenção')">Câmera OFF<br>Sem Sinal</button>
+          <button type="button" class="opt-btn" id="btnLoteCamAtencao" onclick="selecionarCameraLote('ON','Atenção')">Câmera ON<br>Atenção</button>
+        </div>
+      </div>
+      <label class="field-label" for="inputObsLote">3. Observação ou Motivo (Opcional) - vale para todos</label>
+      <input type="text" id="inputObsLote" placeholder="Mesma observação para todos...">
+      <button type="button" class="btn-save" id="btnSalvarLote" onclick="salvarLote()">CONFIRMAR PARA TODOS</button>
+    </div>
+  </div>
+
 <script>
-  // URL da implantação para funcionar também quando subir no GitHub Pages
   var API_URL = 'https://script.google.com/macros/s/AKfycby--j5wSXhhoFjlybE7W4vZTH7e4HeNC0Pw6Zt5RLhxvq1LsGpDQNACC9GKKGo4Td6S/exec';
   var IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
-
   var FRASES = [
     "Presença constante vale mais que perfeição. Um clique de cada vez.",
     "Sistema ativo e operando. Leva menos de 10 segundos para conferir.",
     "Disciplina é criar ferramentas que trabalham a seu favor.",
     "Cuidado técnico e atenção: tudo sob controle hoje, Marquinhos."
   ];
-
   var estadoApp = null;
   var turnoSelecionado = '';
   var dataSelecionada = '';
@@ -216,13 +246,86 @@
   var estadoCam = 'ON';
   var situacaoCam = 'Tudo OK';
 
+  /* === NOVO: ESTADO DO LOTE - só acrescentado === */
+  var selecionadosLote = [];
+  var modoQuandoLote = 'agora';
+  var estadoCamLote = 'ON';
+  var situacaoCamLote = 'Tudo OK';
+  function chaveLote(data, turno){ return data + '|' + turno; }
+  function toggleLote(data, turno, marcado){
+    var chave = chaveLote(data, turno);
+    if (marcado) {
+      if (selecionadosLote.length >= 5) { alert('Você pode selecionar no máximo 5 por vez.'); return false; }
+      if (!selecionadosLote.find(function(x){return x.chave===chave})) selecionadosLote.push({chave:chave, data:data, turno:turno});
+    } else {
+      selecionadosLote = selecionadosLote.filter(function(x){return x.chave!==chave});
+    }
+    atualizarBarraLote();
+    return true;
+  }
+  function atualizarBarraLote(){
+    var bar = document.getElementById('batchBar');
+    bar.style.display = selecionadosLote.length ? 'block' : 'none';
+    document.getElementById('batchTexto').innerText = 'Selecionados: ' + selecionadosLote.length + ' / 5';
+    document.getElementById('btnAbrirLote').disabled = selecionadosLote.length === 0;
+  }
+  function abrirModalLote(){
+    if (!selecionadosLote.length) return;
+    document.getElementById('modalLoteTitulo').innerText = 'Editar ' + selecionadosLote.length + ' rondas de uma vez';
+    document.getElementById('modalLoteLista').innerText = selecionadosLote.map(function(x){return x.data + ' às ' + x.turno}).join(' • ');
+    document.getElementById('inputObsLote').value = '';
+    document.getElementById('inputHoraRealLote').value = '';
+    selecionarQuandoLote('agora');
+    selecionarCameraLote('ON','Tudo OK');
+    document.getElementById('modalLote').style.display = 'flex';
+  }
+  function fecharModalLote(){ document.getElementById('modalLote').style.display = 'none'; }
+  document.getElementById('modalLote').addEventListener('click', function(e){ if(e.target===this) fecharModalLote(); });
+  function selecionarQuandoLote(modo){
+    modoQuandoLote = modo;
+    ['btnLoteAgora','btnLoteCedo','btnLoteNao'].forEach(function(id){ document.getElementById(id).classList.remove('active'); });
+    if (modo==='agora'){ document.getElementById('btnLoteAgora').classList.add('active'); document.getElementById('boxHoraRealLote').style.display='none'; document.getElementById('secCameraLote').style.display='block'; }
+    else if (modo==='cedo'){ document.getElementById('btnLoteCedo').classList.add('active'); document.getElementById('boxHoraRealLote').style.display='block'; document.getElementById('secCameraLote').style.display='block'; }
+    else { document.getElementById('btnLoteNao').classList.add('active'); document.getElementById('boxHoraRealLote').style.display='none'; document.getElementById('secCameraLote').style.display='none'; }
+  }
+  function selecionarCameraLote(cam, sit){
+    estadoCamLote = cam; situacaoCamLote = sit;
+    ['btnLoteCamOk','btnLoteCamOff','btnLoteCamAtencao'].forEach(function(id){ document.getElementById(id).classList.remove('active-green','active-red'); });
+    if (cam==='ON' && sit==='Tudo OK') document.getElementById('btnLoteCamOk').classList.add('active-green');
+    else if (cam==='OFF') document.getElementById('btnLoteCamOff').classList.add('active-red');
+    else document.getElementById('btnLoteCamAtencao').classList.add('active-red');
+  }
+  function salvarLote(){
+    var btn = document.getElementById('btnSalvarLote');
+    btn.disabled = true; btn.innerText = 'SALVANDO...';
+    var agora = new Date();
+    var horaAtualStr = agora.toTimeString().slice(0,5);
+    var lista = selecionadosLote.slice();
+    var indice = 0;
+    function salvarProximo(res){
+      if (res && res.turnos) estadoApp = res;
+      if (indice >= lista.length) {
+        btn.disabled = false; btn.innerText = 'CONFIRMAR PARA TODOS';
+        selecionadosLote = []; atualizarBarraLote();
+        fecharModalLote();
+        carregarDados();
+        return;
+      }
+      var item = lista[indice++];
+      var statusAcesso = 'No Prazo'; var horaReal = horaAtualStr; var camFinal = estadoCamLote; var sitFinal = situacaoCamLote;
+      if (modoQuandoLote==='cedo'){ statusAcesso='Retroativo'; horaReal = document.getElementById('inputHoraRealLote').value || item.turno; }
+      else if (modoQuandoLote==='nao'){ statusAcesso='Não Acessado'; horaReal='-'; camFinal='N/A'; sitFinal='Pendente'; }
+      var payload = { data:item.data, turno:item.turno, horaReal:horaReal, statusAcesso:statusAcesso, camera:camFinal, situacao:sitFinal, obs:document.getElementById('inputObsLote').value.trim() };
+      chamarBackend('salvar', payload, salvarProximo);
+    }
+    salvarProximo(null);
+  }
+
   function esc(v){
     return String(v == null ? '' : v)
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
-
-  // Relógio ao vivo + Saudação
   function atualizarRelogio(){
     var agora = new Date();
     document.getElementById('relogioHora').innerText = agora.toLocaleTimeString('pt-BR');
@@ -236,7 +339,6 @@
   setInterval(atualizarRelogio, 1000);
   atualizarRelogio();
   document.getElementById('fraseDia').innerText = FRASES[new Date().getDate() % FRASES.length];
-
   function mostrarErro(msg){
     document.getElementById('erroTexto').innerText = msg;
     document.getElementById('boxErro').style.display = 'block';
@@ -250,39 +352,21 @@
     if (!estadoApp) document.getElementById('loadingBox').style.display = 'block';
     carregarDados();
   }
-
-  // Comunicação Híbrida (Apps Script Nativo OU Fetch GitHub Pages) — contrato preservado
   function chamarBackend(acao, payload, callback){
     if (IS_GAS) {
       if (acao === 'getEstado') {
-        google.script.run
-          .withSuccessHandler(callback)
-          .withFailureHandler(function(){ mostrarErro('Não consegui falar com a planilha agora. Tente de novo.'); liberarSalvar(); })
-          .obterEstadoAtual();
+        google.script.run.withSuccessHandler(callback).withFailureHandler(function(){ mostrarErro('Não consegui falar com a planilha agora. Tente de novo.'); liberarSalvar(); }).obterEstadoAtual();
       } else {
-        google.script.run
-          .withSuccessHandler(callback)
-          .withFailureHandler(function(){ mostrarErro('Não consegui salvar agora. Confira e tente de novo.'); liberarSalvar(); })
-          .registrarPonto(payload);
+        google.script.run.withSuccessHandler(callback).withFailureHandler(function(){ mostrarErro('Não consegui salvar agora. Confira e tente de novo.'); liberarSalvar(); }).registrarPonto(payload);
       }
     } else {
       if (acao === 'getEstado') {
-        fetch(API_URL + '?action=getEstado')
-          .then(function(r){ return r.json(); })
-          .then(callback)
-          .catch(function(){ mostrarErro('Não consegui falar com a planilha agora. Confira a internet e tente de novo.'); });
+        fetch(API_URL + '?action=getEstado').then(function(r){ return r.json(); }).then(callback).catch(function(){ mostrarErro('Não consegui falar com a planilha agora. Confira a internet e tente de novo.'); });
       } else {
-        fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        })
-        .then(function(r){ return r.json(); })
-        .then(callback)
-        .catch(function(){ mostrarErro('Não consegui salvar agora. Confira a internet e tente de novo.'); liberarSalvar(); });
+        fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) }).then(function(r){ return r.json(); }).then(callback).catch(function(){ mostrarErro('Não consegui salvar agora. Confira a internet e tente de novo.'); liberarSalvar(); });
       }
     }
   }
-
   function carregarDados(){
     chamarBackend('getEstado', null, function(res){
       if (!res || !res.turnos) { mostrarErro('A planilha respondeu de um jeito inesperado. Tente de novo.'); return; }
@@ -293,12 +377,9 @@
       renderizarTela();
     });
   }
-
   function renderizarTela(){
     var container = document.getElementById('cardsContainer');
     container.innerHTML = '';
-
-    // Pendências anteriores (Alerta Amigo)
     var boxPend = document.getElementById('boxPendencias');
     var listaPend = document.getElementById('listaPendencias');
     if (estadoApp.pendencias && estadoApp.pendencias.length > 0) {
@@ -310,230 +391,120 @@
         var texto = document.createElement('span');
         texto.innerHTML = 'Dia <b>' + esc(p.data) + '</b> às <b>' + esc(p.turno) + '</b>';
         var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn-mini';
-        btn.innerText = 'Atualizar';
+        btn.type = 'button'; btn.className = 'btn-mini'; btn.innerText = 'Atualizar';
         btn.addEventListener('click', function(){ abrirModal(p.turno, p.data); });
-        item.appendChild(texto);
-        item.appendChild(btn);
+        /* NOVO: checkbox de lote na pendência */
+        var chk = document.createElement('input');
+        chk.type = 'checkbox'; chk.className = 'check-batch';
+        chk.checked = !!selecionadosLote.find(function(x){return x.chave===chaveLote(p.data,p.turno)});
+        chk.addEventListener('click', function(e){ e.stopPropagation(); if(!toggleLote(p.data,p.turno,chk.checked)) chk.checked=false; });
+        var wrap = document.createElement('div'); wrap.style.display='flex'; wrap.style.alignItems='center'; wrap.style.gap='8px';
+        wrap.appendChild(chk); wrap.appendChild(btn);
+        item.appendChild(texto); item.appendChild(wrap);
         listaPend.appendChild(item);
       });
-    } else {
-      boxPend.style.display = 'none';
-    }
-
-    // Os 4 turnos do dia
+    } else { boxPend.style.display = 'none'; }
     var agora = new Date();
     var minAtual = agora.getHours() * 60 + agora.getMinutes();
-
     estadoApp.turnos.forEach(function(turno, i){
       var reg = estadoApp.registrosHoje ? estadoApp.registrosHoje[turno] : null;
       var partes = String(turno).split(':').map(Number);
       var minTurno = partes[0] * 60 + partes[1];
-
-      var classeCard = 'status-futuro';
-      var badgeClasse = 'badge-cinza';
-      var badgeTexto = 'Aguardando horário';
-      var desc = 'Toque para registrar quando olhar';
-
+      var classeCard = 'status-futuro'; var badgeClasse = 'badge-cinza'; var badgeTexto = 'Aguardando horário'; var desc = 'Toque para registrar quando olhar';
       if (reg) {
-        if (reg.statusAcesso === 'Não Acessado') {
-          classeCard = 'status-vermelho';
-          badgeClasse = 'badge-vermelho';
-          badgeTexto = 'Não Acessado';
-          desc = reg.obs ? 'Motivo: ' + reg.obs : 'Sem motivo registrado';
-        } else if (reg.camera === 'OFF' || reg.situacao === 'Atenção') {
-          classeCard = 'status-vermelho';
-          badgeClasse = 'badge-vermelho';
-          badgeTexto = 'Câmera ' + reg.camera + ' • ' + reg.situacao;
-          desc = 'Visualizado às ' + reg.horaReal + (reg.obs ? ' • ' + reg.obs : '');
-        } else {
-          classeCard = 'status-verde';
-          badgeClasse = 'badge-verde';
-          badgeTexto = 'Concluído (' + reg.horaReal + ')';
-          desc = 'Câmera ON • Tudo OK' + (reg.obs ? ' • ' + reg.obs : '');
-        }
+        if (reg.statusAcesso === 'Não Acessado') { classeCard = 'status-vermelho'; badgeClasse = 'badge-vermelho'; badgeTexto = 'Não Acessado'; desc = reg.obs ? 'Motivo: ' + reg.obs : 'Sem motivo registrado'; }
+        else if (reg.camera === 'OFF' || reg.situacao === 'Atenção') { classeCard = 'status-vermelho'; badgeClasse = 'badge-vermelho'; badgeTexto = 'Câmera ' + reg.camera + ' • ' + reg.situacao; desc = 'Visualizado às ' + reg.horaReal + (reg.obs ? ' • ' + reg.obs : ''); }
+        else { classeCard = 'status-verde'; badgeClasse = 'badge-verde'; badgeTexto = 'Concluído (' + reg.horaReal + ')'; desc = 'Câmera ON • Tudo OK' + (reg.obs ? ' • ' + reg.obs : ''); }
       } else {
-        // Sem registro ainda: tolerância de 15 min
-        if (minAtual > minTurno + estadoApp.tolerancia) {
-          classeCard = 'status-amarelo';
-          badgeClasse = 'badge-amarelo';
-          badgeTexto = 'Em aberto (+15 min)';
-          desc = 'Sem trava: toque para registrar agora ou informar hora';
-        } else if (minAtual >= minTurno) {
-          classeCard = 'status-amarelo';
-          badgeClasse = 'badge-amarelo';
-          badgeTexto = 'Hora da Ronda!';
-          desc = 'Janela ativa agora';
-        }
+        if (minAtual > minTurno + estadoApp.tolerancia) { classeCard = 'status-amarelo'; badgeClasse = 'badge-amarelo'; badgeTexto = 'Em aberto (+15 min)'; desc = 'Sem trava: toque para registrar agora ou informar hora'; }
+        else if (minAtual >= minTurno) { classeCard = 'status-amarelo'; badgeClasse = 'badge-amarelo'; badgeTexto = 'Hora da Ronda!'; desc = 'Janela ativa agora'; }
       }
-
       var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'ronda-card ' + classeCard;
-      card.innerHTML =
-        '<span class="ronda-info"><h3>Ronda 0' + (i + 1) + ' • ' + esc(turno) + '</h3>' +
-        '<p>' + esc(desc) + '</p></span>' +
-        '<span class="badge ' + badgeClasse + '">' + esc(badgeTexto) + '</span>';
+      card.type = 'button'; card.className = 'ronda-card ' + classeCard;
+      card.innerHTML = '<span class="ronda-info"><h3>Ronda 0' + (i + 1) + ' • ' + esc(turno) + '</h3>' + '<p>' + esc(desc) + '</p></span>' + '<span class="badge ' + badgeClasse + '">' + esc(badgeTexto) + '</span>';
+      /* NOVO: checkbox de lote só em aberto/sem registro - o clique no card continua igual */
+      if (!reg) {
+        var chk2 = document.createElement('input');
+        chk2.type='checkbox'; chk2.className='check-batch';
+        chk2.checked = !!selecionadosLote.find(function(x){return x.chave===chaveLote(estadoApp.hoje,turno)});
+        chk2.addEventListener('click', function(e){ e.stopPropagation(); if(!toggleLote(estadoApp.hoje,turno,chk2.checked)) chk2.checked=false; });
+        var outer = document.createElement('div');
+        outer.style.display='flex'; outer.style.alignItems='center'; outer.style.gap='10px'; outer.style.width='100%';
+        outer.appendChild(chk2); outer.appendChild(card);
+        card.style.flex='1';
+        container.appendChild(outer);
+      } else {
+        card.addEventListener('click', function(){ abrirModal(turno, estadoApp.hoje); });
+        container.appendChild(card);
+        return;
+      }
       card.addEventListener('click', function(){ abrirModal(turno, estadoApp.hoje); });
-      container.appendChild(card);
     });
   }
-
   function abrirModal(turno, data){
-    turnoSelecionado = turno;
-    dataSelecionada = data;
+    turnoSelecionado = turno; dataSelecionada = data;
     document.getElementById('modalTitulo').innerText = 'Ronda ' + turno + ' (' + data + ')';
     document.getElementById('inputObs').value = '';
     document.getElementById('inputHoraReal').value = turno;
-    // Dia anterior já abre sugerindo "Mais cedo"
-    if (estadoApp && data !== estadoApp.hoje) selecionarQuando('cedo');
-    else selecionarQuando('agora');
+    if (estadoApp && data !== estadoApp.hoje) selecionarQuando('cedo'); else selecionarQuando('agora');
     selecionarCamera('ON', 'Tudo OK');
     document.getElementById('modalRegistro').style.display = 'flex';
   }
-
-  function fecharModal(){
-    document.getElementById('modalRegistro').style.display = 'none';
-  }
-  document.getElementById('modalRegistro').addEventListener('click', function(e){
-    if (e.target === this) fecharModal();
-  });
-
+  function fecharModal(){ document.getElementById('modalRegistro').style.display = 'none'; }
+  document.getElementById('modalRegistro').addEventListener('click', function(e){ if (e.target === this) fecharModal(); });
   function selecionarQuando(modo){
     modoQuando = modo;
-    ['btnQuandoAgora','btnQuandoCedo','btnQuandoNao'].forEach(function(id){
-      document.getElementById(id).classList.remove('active');
-    });
-    if (modo === 'agora') {
-      document.getElementById('btnQuandoAgora').classList.add('active');
-      document.getElementById('boxHoraReal').style.display = 'none';
-      document.getElementById('secCamera').style.display = 'block';
-    } else if (modo === 'cedo') {
-      document.getElementById('btnQuandoCedo').classList.add('active');
-      document.getElementById('boxHoraReal').style.display = 'block';
-      document.getElementById('secCamera').style.display = 'block';
-    } else {
-      document.getElementById('btnQuandoNao').classList.add('active');
-      document.getElementById('boxHoraReal').style.display = 'none';
-      document.getElementById('secCamera').style.display = 'none';
-    }
+    ['btnQuandoAgora','btnQuandoCedo','btnQuandoNao'].forEach(function(id){ document.getElementById(id).classList.remove('active'); });
+    if (modo === 'agora') { document.getElementById('btnQuandoAgora').classList.add('active'); document.getElementById('boxHoraReal').style.display = 'none'; document.getElementById('secCamera').style.display = 'block'; }
+    else if (modo === 'cedo') { document.getElementById('btnQuandoCedo').classList.add('active'); document.getElementById('boxHoraReal').style.display = 'block'; document.getElementById('secCamera').style.display = 'block'; }
+    else { document.getElementById('btnQuandoNao').classList.add('active'); document.getElementById('boxHoraReal').style.display = 'none'; document.getElementById('secCamera').style.display = 'none'; }
   }
-
   function selecionarCamera(cam, sit){
-    estadoCam = cam;
-    situacaoCam = sit;
-    ['btnCamOk','btnCamOff','btnCamAtencao'].forEach(function(id){
-      document.getElementById(id).classList.remove('active-green','active-red');
-    });
+    estadoCam = cam; situacaoCam = sit;
+    ['btnCamOk','btnCamOff','btnCamAtencao'].forEach(function(id){ document.getElementById(id).classList.remove('active-green','active-red'); });
     if (cam === 'ON' && sit === 'Tudo OK') document.getElementById('btnCamOk').classList.add('active-green');
     else if (cam === 'OFF') document.getElementById('btnCamOff').classList.add('active-red');
     else document.getElementById('btnCamAtencao').classList.add('active-red');
   }
-
-  function addMotivo(texto){
-    document.getElementById('inputObs').value = texto;
-  }
-
-  function liberarSalvar(){
-    var btn = document.getElementById('btnSalvar');
-    btn.disabled = false;
-    btn.innerText = 'CONFIRMAR REGISTRO';
-  }
-
+  function addMotivo(texto){ document.getElementById('inputObs').value = texto; }
+  function liberarSalvar(){ var btn = document.getElementById('btnSalvar'); btn.disabled = false; btn.innerText = 'CONFIRMAR REGISTRO'; }
   function salvarPonto(){
-    var btn = document.getElementById('btnSalvar');
-    btn.disabled = true;
-    btn.innerText = 'SALVANDO...';
-
-    var agora = new Date();
-    var horaAtualStr = agora.toTimeString().slice(0, 5);
-
-    var statusAcesso = 'No Prazo';
-    var horaReal = horaAtualStr;
-    var camFinal = estadoCam;
-    var sitFinal = situacaoCam;
-
-    if (modoQuando === 'cedo') {
-      statusAcesso = 'Retroativo';
-      horaReal = document.getElementById('inputHoraReal').value || turnoSelecionado;
-    } else if (modoQuando === 'nao') {
-      statusAcesso = 'Não Acessado';
-      horaReal = '-';
-      camFinal = 'N/A';
-      sitFinal = 'Pendente';
-    }
-
-    var payload = {
-      data: dataSelecionada,
-      turno: turnoSelecionado,
-      horaReal: horaReal,
-      statusAcesso: statusAcesso,
-      camera: camFinal,
-      situacao: sitFinal,
-      obs: document.getElementById('inputObs').value.trim()
-    };
-
+    var btn = document.getElementById('btnSalvar'); btn.disabled = true; btn.innerText = 'SALVANDO...';
+    var agora = new Date(); var horaAtualStr = agora.toTimeString().slice(0, 5);
+    var statusAcesso = 'No Prazo'; var horaReal = horaAtualStr; var camFinal = estadoCam; var sitFinal = situacaoCam;
+    if (modoQuando === 'cedo') { statusAcesso = 'Retroativo'; horaReal = document.getElementById('inputHoraReal').value || turnoSelecionado; }
+    else if (modoQuando === 'nao') { statusAcesso = 'Não Acessado'; horaReal = '-'; camFinal = 'N/A'; sitFinal = 'Pendente'; }
+    var payload = { data: dataSelecionada, turno: turnoSelecionado, horaReal: horaReal, statusAcesso: statusAcesso, camera: camFinal, situacao: sitFinal, obs: document.getElementById('inputObs').value.trim() };
     chamarBackend('salvar', payload, function(res){
       liberarSalvar();
       if (!res || !res.turnos) { mostrarErro('Salvei, mas a resposta veio estranha. Toque em Tentar de novo para conferir.'); fecharModal(); return; }
-      estadoApp = res;
-      esconderErro();
-      fecharModal();
-      renderizarTela();
+      estadoApp = res; esconderErro(); fecharModal(); renderizarTela();
     });
   }
-
-  // Saída pro WhatsApp: monta o resumo e abre o WhatsApp para conferir.
-  // Nada é enviado automaticamente; quem escolhe o contato e envia é você.
   function enviarResumoWhats(){
     var aviso = document.getElementById('whatsAviso');
-    if (!estadoApp || !estadoApp.turnos) {
-      aviso.style.display = 'block';
-      return;
-    }
+    if (!estadoApp || !estadoApp.turnos) { aviso.style.display = 'block'; return; }
     aviso.style.display = 'none';
-
-    var agora = new Date();
-    var minAtual = agora.getHours() * 60 + agora.getMinutes();
+    var agora = new Date(); var minAtual = agora.getHours() * 60 + agora.getMinutes();
     var linhas = ['Ronda Joaquim — ' + estadoApp.hoje, ''];
-
     estadoApp.turnos.forEach(function(turno, i){
       var reg = estadoApp.registrosHoje ? estadoApp.registrosHoje[turno] : null;
-      var partes = String(turno).split(':').map(Number);
-      var minTurno = partes[0] * 60 + partes[1];
-      var situacao;
+      var partes = String(turno).split(':').map(Number); var minTurno = partes[0] * 60 + partes[1]; var situacao;
       if (reg) {
-        if (reg.statusAcesso === 'Não Acessado') {
-          situacao = 'não acessada' + (reg.obs ? ' (' + reg.obs + ')' : '');
-        } else if (reg.camera === 'OFF' || reg.situacao === 'Atenção') {
-          situacao = 'atenção — câmera ' + reg.camera + ', visto às ' + reg.horaReal + (reg.obs ? ' (' + reg.obs + ')' : '');
-        } else {
-          situacao = 'concluída às ' + reg.horaReal + ' — câmera ON, tudo OK' + (reg.obs ? ' (' + reg.obs + ')' : '');
-        }
-      } else if (minAtual > minTurno + estadoApp.tolerancia) {
-        situacao = 'em aberto';
-      } else if (minAtual >= minTurno) {
-        situacao = 'hora da ronda';
-      } else {
-        situacao = 'aguardando horário';
-      }
+        if (reg.statusAcesso === 'Não Acessado') { situacao = 'não acessada' + (reg.obs ? ' (' + reg.obs + ')' : ''); }
+        else if (reg.camera === 'OFF' || reg.situacao === 'Atenção') { situacao = 'atenção — câmera ' + reg.camera + ', visto às ' + reg.horaReal + (reg.obs ? ' (' + reg.obs + ')' : ''); }
+        else { situacao = 'concluída às ' + reg.horaReal + ' — câmera ON, tudo OK' + (reg.obs ? ' (' + reg.obs + ')' : ''); }
+      } else if (minAtual > minTurno + estadoApp.tolerancia) { situacao = 'em aberto'; }
+      else if (minAtual >= minTurno) { situacao = 'hora da ronda'; } else { situacao = 'aguardando horário'; }
       linhas.push('Ronda 0' + (i + 1) + ' • ' + turno + ': ' + situacao);
     });
-
     if (estadoApp.pendencias && estadoApp.pendencias.length > 0) {
-      linhas.push('');
-      linhas.push('Em aberto de antes:');
-      estadoApp.pendencias.forEach(function(p){
-        linhas.push('- ' + p.data + ' às ' + p.turno);
-      });
+      linhas.push(''); linhas.push('Em aberto de antes:');
+      estadoApp.pendencias.forEach(function(p){ linhas.push('- ' + p.data + ' às ' + p.turno); });
     }
-
     var texto = linhas.join('\n');
     window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
   }
-
-  // Inicia carregando estado
   carregarDados();
 </script>
 </body>
