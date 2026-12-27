@@ -198,7 +198,7 @@
     </div>
   </div>
 
-  <!-- NOVO: MODAL DE LOTE - reaproveita o mesmo layout, não altera o modal original -->
+  <!-- MODAL DE LOTE - só foi acrescentado tags rápidas, resto igual ao que você mandou -->
   <div class="modal-overlay" id="modalLote">
     <div class="modal-sheet" role="dialog" aria-modal="true">
       <div class="modal-header">
@@ -226,6 +226,13 @@
       </div>
       <label class="field-label" for="inputObsLote">3. Observação ou Motivo (Opcional) - vale para todos</label>
       <input type="text" id="inputObsLote" placeholder="Mesma observação para todos...">
+      <!-- NOVO: tags rápidas no lote, iguais ao individual -->
+      <div class="motivos-rapidos">
+        <button type="button" class="tag-motivo" onclick="addMotivoLote('Trabalho / Rua')">Trabalho / Rua</button>
+        <button type="button" class="tag-motivo" onclick="addMotivoLote('Sem Internet')">Sem Internet</button>
+        <button type="button" class="tag-motivo" onclick="addMotivoLote('Esquecimento')">Esquecimento</button>
+        <button type="button" class="tag-motivo" onclick="addMotivoLote('Tudo tranquilo')">Tudo tranquilo</button>
+      </div>
       <button type="button" class="btn-save" id="btnSalvarLote" onclick="salvarLote()">CONFIRMAR PARA TODOS</button>
     </div>
   </div>
@@ -275,7 +282,9 @@
     document.getElementById('modalLoteLista').innerText = selecionadosLote.map(function(x){return x.data + ' às ' + x.turno}).join(' • ');
     document.getElementById('inputObsLote').value = '';
     document.getElementById('inputHoraRealLote').value = '';
-    selecionarQuandoLote('agora');
+    // NOVO: retroativo automático igual ao individual - se tem data antiga, já abre em Mais cedo
+    var temAntiga = selecionadosLote.some(function(x){ return estadoApp && x.data !== estadoApp.hoje; });
+    if (temAntiga) selecionarQuandoLote('cedo'); else selecionarQuandoLote('agora');
     selecionarCameraLote('ON','Tudo OK');
     document.getElementById('modalLote').style.display = 'flex';
   }
@@ -295,6 +304,8 @@
     else if (cam==='OFF') document.getElementById('btnLoteCamOff').classList.add('active-red');
     else document.getElementById('btnLoteCamAtencao').classList.add('active-red');
   }
+  // NOVO: função das tags no lote, igual addMotivo do individual
+  function addMotivoLote(texto){ document.getElementById('inputObsLote').value = texto; }
   function salvarLote(){
     var btn = document.getElementById('btnSalvarLote');
     btn.disabled = true; btn.innerText = 'SALVANDO...';
@@ -393,7 +404,6 @@
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'btn-mini'; btn.innerText = 'Atualizar';
         btn.addEventListener('click', function(){ abrirModal(p.turno, p.data); });
-        /* NOVO: checkbox de lote na pendência */
         var chk = document.createElement('input');
         chk.type = 'checkbox'; chk.className = 'check-batch';
         chk.checked = !!selecionadosLote.find(function(x){return x.chave===chaveLote(p.data,p.turno)});
@@ -422,7 +432,6 @@
       var card = document.createElement('button');
       card.type = 'button'; card.className = 'ronda-card ' + classeCard;
       card.innerHTML = '<span class="ronda-info"><h3>Ronda 0' + (i + 1) + ' • ' + esc(turno) + '</h3>' + '<p>' + esc(desc) + '</p></span>' + '<span class="badge ' + badgeClasse + '">' + esc(badgeTexto) + '</span>';
-      /* NOVO: checkbox de lote só em aberto/sem registro - o clique no card continua igual */
       if (!reg) {
         var chk2 = document.createElement('input');
         chk2.type='checkbox'; chk2.className='check-batch';
